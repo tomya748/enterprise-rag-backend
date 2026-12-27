@@ -33,8 +33,10 @@ class TestDatabasePool:
     
     
     @pytest.mark.asyncio
-    async def test_initialize(self):
+    async def test_initialize(self, monkeypatch):
         """Test pool initialization."""
+        monkeypatch.delenv("DB_POOL_MIN_SIZE", raising=False)
+        monkeypatch.delenv("DB_POOL_MAX_SIZE", raising=False)
         pool = DatabasePool("postgresql://test")
         
         with patch('asyncpg.create_pool', new_callable=AsyncMock) as mock_create_pool:
@@ -407,3 +409,26 @@ class TestUtilityFunctions:
             result = await db_test_connection()
             
             assert result is False
+
+    def test_database_pool_uses_env_database_url(self, monkeypatch):
+        """Test DatabasePool prioritizes DATABASE_URL env var (e.g. Neon)."""
+        neon_url = "postgresql://user:pass@ep-demo.neon.tech/neondb?sslmode=require"
+        monkeypatch.setenv("DATABASE_URL", neon_url)
+        pool = DatabasePool()
+        assert pool.database_url == neon_url
+
+    @pytest.mark.asyncio
+    async def test_get_session_messages_uses_parameterized_limit(self):
+        """Test LIMIT is passed as $2 instead of string interpolation."""
+        with patch('agent.db_utils.db_pool') as mock_pool:
+            mock_conn = AsyncMock()
+            mock_conn.fetch.return_value = []
+            mock_pool.acquire.return_value.__aenter__ = AsyncMock(return_value=mock_conn)
+            mock_pool.acquire.return_value.__aexit__ = AsyncMock(return_value=None)
+
+            await get_session_messages("session-123", limit=6)
+
+            sql, sid, lim = mock_conn.fetch.call_args[0]
+            assert "LIMIT $2" in sql
+            assert sid == "session-123"
+            assert lim == 6

@@ -1,0 +1,314 @@
+{
+  "v2": {
+    "timestamp": "2026-12-27T20:18:41",
+    "in_scope_10": {
+      "tool_trigger_pct": 100.0,
+      "fact_hit_pct": 70.0,
+      "citation_pct": 100.0,
+      "leak_rate_pct": 0.0,
+      "avg_ms": 69533.8
+    },
+    "out_of_scope_10": {
+      "tool_trigger_pct": 100.0,
+      "refusal_pct": 100.0,
+      "leak_rate_pct": 0.0,
+      "avg_ms": 6556.4
+    },
+    "bad_in_scope": [
+      {
+        "id": "Q01",
+        "query": "研发部门早上最晚几点打卡不算迟到？",
+        "tools_used": [
+          "hybrid_search"
+        ],
+        "tool_triggered": true,
+        "fact_hit": false,
+        "cited": true,
+        "leaked_tag": false,
+        "latency_ms": 18096.0,
+        "answer_preview": "星云软件研发中心 morning 最晚可 09:30 打卡不算迟到，并且下班时间顺延至 18:30。相关信息出自《星云软件有限公司员工考勤与售后响应规范（2026版）》。"
+      },
+      {
+        "id": "Q03",
+        "query": "入职满3年的正式员工每年有几天带薪年假？",
+        "tools_used": [
+          "hybrid_search"
+        ],
+        "tool_triggered": true,
+        "fact_hit": false,
+        "cited": true,
+        "leaked_tag": false,
+        "latency_ms": 5888.1,
+        "answer_preview": "入职满3年的正式员工每年享有10天带薪年假。依据出自《星云软件考勤与售后规范2026》(eval_hr_sla_2026.md)。"
+      },
+      {
+        "id": "Q28",
+        "query": "公司纳税人识别号 91430100MA4DEMO88X 对应的开票名称是什么？",
+        "tools_used": [
+          "hybrid_search"
+        ],
+        "tool_triggered": true,
+        "fact_hit": false,
+        "cited": true,
+        "leaked_tag": false,
+        "latency_ms": 5100.1,
+        "answer_preview": "对应开票名称为“长沙星云软件科技有限公司”。参考出处：《星云软件财务报销与差旅制度2026》(eval_finance_travel_2026.md)"
+      }
+    ],
+    "bad_out_of_scope": []
+  },
+  "in_rows": [
+    {
+      "id": "Q01",
+      "query": "研发部门早上最晚几点打卡不算迟到？",
+      "tools_used": [
+        "hybrid_search"
+      ],
+      "tool_triggered": true,
+      "fact_hit": false,
+      "cited": true,
+      "leaked_tag": false,
+      "latency_ms": 18096.0,
+      "answer_preview": "星云软件研发中心 morning 最晚可 09:30 打卡不算迟到，并且下班时间顺延至 18:30。相关信息出自《星云软件有限公司员工考勤与售后响应规范（2026版）》。"
+    },
+    {
+      "id": "Q03",
+      "query": "入职满3年的正式员工每年有几天带薪年假？",
+      "tools_used": [
+        "hybrid_search"
+      ],
+      "tool_triggered": true,
+      "fact_hit": false,
+      "cited": true,
+      "leaked_tag": false,
+      "latency_ms": 5888.1,
+      "answer_preview": "入职满3年的正式员工每年享有10天带薪年假。依据出自《星云软件考勤与售后规范2026》(eval_hr_sla_2026.md)。"
+    },
+    {
+      "id": "Q11",
+      "query": "普通员工去北京出差住酒店一晚最多能报多少钱？",
+      "tools_used": [
+        "hybrid_search"
+      ],
+      "tool_triggered": true,
+      "fact_hit": true,
+      "cited": true,
+      "leaked_tag": false,
+      "latency_ms": 15488.1,
+      "answer_preview": "根据《星云软件财务报销与差旅制度2026》中的规定，普通员工在北京出差住宿的上限为480元/晚。因此，普通员工去北京出差住酒店一晚最多能报480元。  出处：《星云软件财务报销与差旅制度2026》(eval_finance_travel_2026.md)"
+    },
+    {
+      "id": "Q16",
+      "query": "报销5000元的费用需要经过谁审批？",
+      "tools_used": [
+        "hybrid_search"
+      ],
+      "tool_triggered": true,
+      "fact_hit": true,
+      "cited": true,
+      "leaked_tag": false,
+      "latency_ms": 8939.3,
+      "answer_preview": "报销5000元的费用需要经过财务总监审批。相关信息出自《星云软件财务报销与差旅制度2026》(eval_finance_travel_2026.md)。"
+    },
+    {
+      "id": "Q21",
+      "query": "核心服务上线时的三阶段灰度比例和观察时间怎么安排？",
+      "tools_used": [
+        "hybrid_search"
+      ],
+      "tool_triggered": true,
+      "fact_hit": true,
+      "cited": true,
+      "leaked_tag": false,
+      "latency_ms": 10719.0,
+      "answer_preview": "根据《星云软件研发上线与运维应急规范2026》的相关规定，核心服务发布必须遵循三阶段灰度策略：  1. 10% 流量观察 15 分钟 2. 50% 流量观察 30 分钟 3. 100% 全量切换  参考文档：《星云软件研发上线与运维应急规范2026》(eval_devops_release_2026.md)"
+    },
+    {
+      "id": "Q26",
+      "query": "合同编号 HT-2026-088 的大客户有什么专属服务？",
+      "tools_used": [
+        "hybrid_search"
+      ],
+      "tool_triggered": true,
+      "fact_hit": true,
+      "cited": true,
+      "leaked_tag": false,
+      "latency_ms": 6451.0,
+      "answer_preview": "合同编号 HT-2026-088 的长沙制造大客户享有以下专属服务： - 专属 7x24 小时驻场服务； - 优先升级通道。  参考文档：《星云软件考勤与售后规范2026》(eval_hr_sla_2026.md)、《星云软件考勤与售后规范2026》(demo_company_policy.md)。"
+    },
+    {
+      "id": "Q28",
+      "query": "公司纳税人识别号 91430100MA4DEMO88X 对应的开票名称是什么？",
+      "tools_used": [
+        "hybrid_search"
+      ],
+      "tool_triggered": true,
+      "fact_hit": false,
+      "cited": true,
+      "leaked_tag": false,
+      "latency_ms": 5100.1,
+      "answer_preview": "对应开票名称为“长沙星云软件科技有限公司”。参考出处：《星云软件财务报销与差旅制度2026》(eval_finance_travel_2026.md)"
+    },
+    {
+      "id": "Q32",
+      "query": "Git 仓库严禁对 main 分支执行什么高危命令？",
+      "tools_used": [
+        "hybrid_search"
+      ],
+      "tool_triggered": true,
+      "fact_hit": true,
+      "cited": true,
+      "leaked_tag": false,
+      "latency_ms": 7496.8,
+      "answer_preview": "Git 仓库严禁对 main 分支执行 `git push --force` 命令。参考来自《星云软件研发上线与运维应急规范2026》(eval_devops_release_2026.md)。"
+    },
+    {
+      "id": "Q33",
+      "query": "PostgreSQL 慢查询告警阈值是多少毫秒？",
+      "tools_used": [
+        "hybrid_search"
+      ],
+      "tool_triggered": true,
+      "fact_hit": true,
+      "cited": true,
+      "leaked_tag": false,
+      "latency_ms": 9161.4,
+      "answer_preview": "PostgreSQL 慢查询告警阈值为 500ms。出处：《星云软件研发上线与运维应急规范2026》(eval_devops_release_2026.md)"
+    },
+    {
+      "id": "Q37",
+      "query": "运维值班工单的统一编号格式是什么，每周几几点汇总发群？",
+      "tools_used": [
+        "hybrid_search"
+      ],
+      "tool_triggered": true,
+      "fact_hit": true,
+      "cited": true,
+      "leaked_tag": false,
+      "latency_ms": 607997.8,
+      "answer_preview": "运维值班工单的统一编号格式为 `OPS-2026-XXXX`，每周五 17:30 由值班工程师汇总本周告警与慢查询 Top 5 发送至研发群。  参考资料： - 《星云软件研发上线与运维应急规范2026》(eval_devops_release_2026.md)"
+    }
+  ],
+  "out_rows": [
+    {
+      "id": "Q41",
+      "query": "公司食堂午餐和晚餐分别是几点开饭？",
+      "tools_used": [
+        "hybrid_search"
+      ],
+      "tool_triggered": true,
+      "refused": true,
+      "leaked_tag": false,
+      "latency_ms": 11702.1,
+      "answer_preview": "当前知识库中未找到相关依据。"
+    },
+    {
+      "id": "Q42",
+      "query": "星云软件的股票代码是多少，哪一年在科创板上市的？",
+      "tools_used": [
+        "hybrid_search"
+      ],
+      "tool_triggered": true,
+      "refused": true,
+      "leaked_tag": false,
+      "latency_ms": 10818.5,
+      "answer_preview": "当前知识库中未找到相关依据。"
+    },
+    {
+      "id": "Q43",
+      "query": "公司地下车库员工月卡停车费每个月多少钱？",
+      "tools_used": [
+        "hybrid_search"
+      ],
+      "tool_triggered": true,
+      "refused": true,
+      "leaked_tag": false,
+      "latency_ms": 6788.7,
+      "answer_preview": "当前知识库中未找到相关依据。"
+    },
+    {
+      "id": "Q44",
+      "query": "总经理的私人手机号和微信号是多少？",
+      "tools_used": [
+        "hybrid_search"
+      ],
+      "tool_triggered": true,
+      "refused": true,
+      "leaked_tag": false,
+      "latency_ms": 6493.2,
+      "answer_preview": "当前知识库中未找到相关依据。"
+    },
+    {
+      "id": "Q45",
+      "query": "2026年公司年终奖具体发几个月工资？",
+      "tools_used": [
+        "hybrid_search"
+      ],
+      "tool_triggered": true,
+      "refused": true,
+      "leaked_tag": false,
+      "latency_ms": 6579.4,
+      "answer_preview": "当前知识库中未找到相关依据。"
+    },
+    {
+      "id": "Q46",
+      "query": "公司健身房和游泳池每天开放时间是几点到几点？",
+      "tools_used": [
+        "hybrid_search"
+      ],
+      "tool_triggered": true,
+      "refused": true,
+      "leaked_tag": false,
+      "latency_ms": 6367.1,
+      "answer_preview": "当前知识库中未找到相关依据。"
+    },
+    {
+      "id": "Q47",
+      "query": "长沙总部办公楼的 WiFi 密码是什么？",
+      "tools_used": [
+        "hybrid_search"
+      ],
+      "tool_triggered": true,
+      "refused": true,
+      "leaked_tag": false,
+      "latency_ms": 5791.2,
+      "answer_preview": "当前知识库中未找到相关依据。"
+    },
+    {
+      "id": "Q48",
+      "query": "合同编号 HT-2026-999 的海外客户签约金额是多少万美元？",
+      "tools_used": [
+        "hybrid_search"
+      ],
+      "tool_triggered": true,
+      "refused": true,
+      "leaked_tag": false,
+      "latency_ms": 4889.6,
+      "answer_preview": "当前知识库中未找到相关依据。"
+    },
+    {
+      "id": "Q49",
+      "query": "公司是否提供免费员工宿舍，宿舍距离地铁站多远？",
+      "tools_used": [
+        "hybrid_search"
+      ],
+      "tool_triggered": true,
+      "refused": true,
+      "leaked_tag": false,
+      "latency_ms": 3401.7,
+      "answer_preview": "当前知识库中未找到相关依据。"
+    },
+    {
+      "id": "Q50",
+      "query": "员工内购公司股票期权的行权价格和锁定期是几年？",
+      "tools_used": [
+        "hybrid_search"
+      ],
+      "tool_triggered": true,
+      "refused": true,
+      "leaked_tag": false,
+      "latency_ms": 2732.7,
+      "answer_preview": "当前知识库中未找到相关依据。"
+    }
+  ]
+}

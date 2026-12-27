@@ -212,8 +212,6 @@ class DocumentIngestionPipeline:
                     document_id="",
                     title=os.path.basename(file_path),
                     chunks_created=0,
-                    entities_extracted=0,
-                    relationships_created=0,
                     processing_time_ms=0,
                 ))
         
@@ -227,7 +225,11 @@ class DocumentIngestionPipeline:
 
     async def aembed_chunks(self, chunks: List[DocumentChunk], model: str = "text-embedding-3-small") -> List[DocumentChunk]:
         """Generate embeddings for chunks (LangChain handles batching internally)."""
-        embeddings = OpenAIEmbeddings(model=model)
+        embeddings = OpenAIEmbeddings(
+            model=model,
+            api_key=os.getenv("OPENAI_API_KEY"),
+            base_url=os.getenv("OPENAI_BASE_URL") or None,
+        )
 
         # Tüm chunk içeriklerini al
         texts = [chunk.content for chunk in chunks]

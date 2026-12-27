@@ -51,10 +51,14 @@ class PDFSemanticChunker:
     
     def __init__(self, config: ChunkingConfig):
         self.config = config
-        self.embeddings = OpenAIEmbeddings(api_key=os.getenv("OPENAI_API_KEY"))
+        self.embeddings = None
         
-        # Semantic splitter
+        # Semantic splitter (only initialize embedding client when needed)
         if config.use_semantic_splitting:
+            self.embeddings = OpenAIEmbeddings(
+                api_key=os.getenv("OPENAI_API_KEY"),
+                base_url=os.getenv("OPENAI_BASE_URL") or None,
+            )
             self.semantic_splitter = SemanticChunker(
                 embeddings=self.embeddings,
                 breakpoint_threshold_type="percentile" # Split %10 diff.

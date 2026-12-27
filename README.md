@@ -1,5 +1,18 @@
 
-# Agentic RAG Project
+# Agentic RAG Project（国产化与生产级后端二次改造版）
+
+> **基于上游开源仓库 [`serkanyasr/agentic_rag_project`](https://github.com/serkanyasr/agentic_rag_project) 二次改造（分支 `feat/cn-production-hardening`）**
+>
+> ### 核心工程改造与本机实测亮点
+> - **中英文混合检索重构**：将原英文专用 `to_tsvector` 改写为 `pg_trgm + pgvector` 中英文混合检索；移除破坏性 `DROP TABLE` 实现幂等建表，并支持按 `EMBEDDING_DIM` 动态适配 1024/1536 维向量（[sql/schema.sql](sql/schema.sql)）。
+> - **云库高可用与安全加固**：优先读取 `DATABASE_URL`、将 `LIMIT` 改造为参数化 `$2` 防注入、支持最小连接数可配与 3 次指数退避重试应对 Serverless PostgreSQL（Neon）冷启动，并增加显式 `30s` 模型超时保护（[agent/db_utils.py](agent/db_utils.py)、[agent/providers.py](agent/providers.py)）。
+> - **离线评测驱动 Bad Case 治理**：构建 **50 题离线评测集**（[evals/dataset_50.json](evals/dataset_50.json) / [evals/run_eval.py](evals/run_eval.py)），定位 7B 模型纯工具调用存在 20% 协议标签泄漏与误改查询词问题，改造为后端确定性前置混合检索（Top-4 注入）+ 来源出处强约束（[agent/api.py](agent/api.py)、[agent/prompts.py](agent/prompts.py)）。
+> - **可复跑实测结果**（详见证据报告 [evals/EVAL_REPORT.md](evals/EVAL_REPORT.md)）：
+>   - `pytest` 全量 **50 / 50 通过**；
+>   - **40 题检索**：向量与混合 Top-1 / Top-3 命中率均 **100.0%**，混合检索 P95 延迟 `3254ms → 2652ms`（**-18.5%**）；
+>   - **20 题端到端对比**：检索触发率 `80% → 100%`、来源引用率 `60% → 100%`、协议异常率 `20% → 0%`、业务事实人工复核正确率 `50% → 90% (9/10)`、10 题超范围测试 **100% 规范拒答** 且平均耗时 `11.2s → 6.6s`（**-41.5%**）。
+
+---
 
 A modern Agentic RAG (Retrieval-Augmented Generation) system built with Pydantic AI, FastAPI, and PostgreSQL (pgvector). This project provides a scalable, modular, and production-ready foundation for document-based AI applications.
 ## 📋 Table of Contents

@@ -1,6 +1,7 @@
 
 import os
 import json
+import asyncio
 from typing import List, Dict, Any, Optional
 from datetime import datetime, timedelta, timezone
 from contextlib import asynccontextmanager
@@ -32,23 +33,39 @@ class DatabasePool:
         PORT = os.getenv("DB_PORT", 5432)
         DBNAME = os.getenv("DB_NAME", "postgres")
 
-        self.database_url = database_url  or f"postgresql://{USER}:{PASSWORD}@{HOST}:{PORT}/{DBNAME}"
+        self.database_url = (
+            database_url
+            or os.getenv("DATABASE_URL")
+            or f"postgresql://{USER}:{PASSWORD}@{HOST}:{PORT}/{DBNAME}"
+        )
         if not self.database_url:
             raise ValueError("DATABASE_URL environment variable not set")
         
         self.pool: Optional[Pool] = None
     
     async def initialize(self):
-        """Create connection pool."""
+        """Create connection pool with retry for serverless DB cold-starts."""
         if not self.pool:
-            self.pool = await asyncpg.create_pool(
-                self.database_url,
-                min_size=5,
-                max_size=20,
-                max_inactive_connection_lifetime=300,
-                command_timeout=60
-            )
-            logger.info("Database connection pool initialized")
+            min_size = int(os.getenv("DB_POOL_MIN_SIZE", "5"))
+            max_size = int(os.getenv("DB_POOL_MAX_SIZE", "20"))
+            last_err = None
+            for attempt in range(1, 4):
+                try:
+                    self.pool = await asyncpg.create_pool(
+                        self.database_url,
+                        min_size=min_size,
+                        max_size=max_size,
+                        max_inactive_connection_lifetime=300,
+                        command_timeout=60
+                    )
+                    logger.info("Database connection pool initialized")
+                    return
+                except (ConnectionError, OSError, TimeoutError, asyncpg.PostgresError) as e:
+                    last_err = e
+                    logger.warning(f"DB pool init attempt {attempt}/3 failed: {e}")
+                    if attempt < 3:
+                        await asyncio.sleep(attempt)
+            raise last_err
     
     async def close(self):
         """Close connection pool."""
@@ -91,10 +108,13 @@ async def execute_init_sql(sql_path: str):
             logger.info("Schema already initialized, skipping.")
             return
 
-        with open(sql_path, 'r') as file:
+        with open(sql_path, 'r', encoding='utf-8') as file:
             sql = file.read()
-            await conn.execute(sql)
-            logger.info("Schema created successfully.")
+        embedding_dim = int(os.getenv("EMBEDDING_DIM", "1536"))
+        if embedding_dim != 1536:
+            sql = sql.replace("vector(1536)", f"vector({embedding_dim})")
+        await conn.execute(sql)
+        logger.info("Schema created successfully.")
 
 # Session Management Functions
 async def create_session(
@@ -229,10 +249,11 @@ async def get_session_messages(
             ORDER BY created_at
         """
         
-        if limit:
-            query += f" LIMIT {limit}"
-        
-        results = await conn.fetch(query, session_id)
+        if limit is not None:
+            query += " LIMIT $2"
+            results = await conn.fetch(query, session_id, limit)
+        else:
+            results = await conn.fetch(query, session_id)
         
         return [
             {

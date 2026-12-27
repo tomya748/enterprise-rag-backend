@@ -22,8 +22,11 @@ def get_llm_model(model_choice: Optional[str] = None) -> OpenAIChatModel:
     """
     llm_choice = model_choice or os.getenv('LLM_CHOICE', 'gpt-4-turbo-preview')
     api_key = os.getenv('OPENAI_API_KEY', 'LLM_API_KEY')
+    base_url = os.getenv('OPENAI_BASE_URL') or None
+    timeout = float(os.getenv('LLM_TIMEOUT_SEC', '30'))
 
-    provider = OpenAIProvider(api_key=api_key)
+    client = openai.AsyncOpenAI(api_key=api_key, base_url=base_url, timeout=timeout, max_retries=2)
+    provider = OpenAIProvider(openai_client=client)
     return OpenAIChatModel(llm_choice, provider=provider)
 
 
@@ -35,9 +38,14 @@ def get_embedding_client() -> openai.AsyncOpenAI:
         Configured OpenAI-compatible client for embeddings
     """
     api_key = os.getenv('OPENAI_API_KEY')
+    base_url = os.getenv('OPENAI_BASE_URL') or None
+    timeout = float(os.getenv('LLM_TIMEOUT_SEC', '30'))
     
     return openai.AsyncOpenAI(
-        api_key=api_key
+        api_key=api_key,
+        base_url=base_url,
+        timeout=timeout,
+        max_retries=2,
     )
 
 

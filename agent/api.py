@@ -257,6 +257,23 @@ async def save_conversation_turn(
         metadata=metadata or {}
     )
 
+async def pre_retrieve_context(query: str, limit: int = 4) -> tuple[str, List[ToolCall]]:
+    """Deterministically fetch top-k hybrid chunks in backend to eliminate small-LLM tool-call failures."""
+    chunks = await hybrid_search_tool(HybridSearchInput(query=query, limit=limit, text_weight=0.3))
+    if not chunks:
+        return "", []
+    lines = [
+        f"[{idx}] 出处：《{c.document_title}》({c.document_source}) | 相关度:{c.score:.3f}\n{c.content}"
+        for idx, c in enumerate(chunks, 1)
+    ]
+    tool_record = ToolCall(
+        tool_name="hybrid_search",
+        args={"query": query, "limit": limit, "mode": "backend_pre_retrieval"},
+        tool_call_id="pre-retrieval",
+    )
+    return "\n\n".join(lines), [tool_record]
+
+
 async def execute_agent(
     message: str,
     session_id: str,
@@ -282,23 +299,33 @@ async def execute_agent(
             user_id=user_id
         )
         
-        # Get conversation context
+        # Get conversation context & deterministic backend hybrid retrieval
         context = await get_conversation_context(session_id)
+        retrieved_ctx, pre_tools = await pre_retrieve_context(message, limit=4)
         
-        # Build prompt with context
-        full_prompt = message
+        # Build prompt with context and retrieved evidence
+        parts = []
         if context:
             context_str = "\n".join([
                 f"{msg['role']}: {msg['content']}"
                 for msg in context[-6:]  # Last 3 turns
             ])
-            full_prompt = f"Previous conversation:\n{context_str}\n\nCurrent question: {message}"
+            parts.append(f"历史对话：\n{context_str}")
+        if retrieved_ctx:
+            parts.append(
+                "以下是后端混合检索到的知识库参考片段（请直接依据这些原文准确回答并注明出处文档标题；"
+                "注意核对数值区间；若片段中无对应依据则直接答“当前知识库中未找到相关依据”，无需重复调用工具）：\n"
+                + retrieved_ctx
+            )
+        parts.append(f"当前用户问题：{message}")
+        full_prompt = "\n\n".join(parts)
         
         # Run the agent
         result = await rag_agent.run(full_prompt, deps=deps)
         
-        response = result.data
-        tools_used = extract_tool_calls(result)
+        # pydantic-ai 2.x renamed result.data -> result.output
+        response = getattr(result, "output", getattr(result, "data", ""))
+        tools_used = pre_tools + extract_tool_calls(result)
         
         # Save conversation if requested
         if save_conversation:
@@ -400,17 +427,26 @@ async def chat_stream(request: ChatRequest):
                     user_id=request.user_id
                 )
                 
-                # Get conversation context
+                # Get conversation context & deterministic backend hybrid retrieval
                 context = await get_conversation_context(session_id)
+                retrieved_ctx, pre_tools = await pre_retrieve_context(request.message, limit=4)
                 
-                # Build input with context
-                full_prompt = request.message
+                # Build input with context and retrieved evidence
+                parts = []
                 if context:
                     context_str = "\n".join([
                         f"{msg['role']}: {msg['content']}"
                         for msg in context[-6:]
                     ])
-                    full_prompt = f"Previous conversation:\n{context_str}\n\nCurrent question: {request.message}"
+                    parts.append(f"历史对话：\n{context_str}")
+                if retrieved_ctx:
+                    parts.append(
+                        "以下是后端混合检索到的知识库参考片段（请直接依据这些原文准确回答并注明出处文档标题；"
+                        "注意核对数值区间；若片段中无对应依据则直接答“当前知识库中未找到相关依据”，无需重复调用工具）：\n"
+                        + retrieved_ctx
+                    )
+                parts.append(f"当前用户问题：{request.message}")
+                full_prompt = "\n\n".join(parts)
                 
                 # Save user message
                 await add_message(
@@ -440,7 +476,7 @@ async def chat_stream(request: ChatRequest):
                 
                 # Extract tools used from the final result
                 result = run.result
-                tools_used = extract_tool_calls(result)
+                tools_used = pre_tools + extract_tool_calls(result)
                 
                 # Send tools used information
                 if tools_used:

@@ -1,0 +1,76 @@
+{
+  "documents": [
+    {
+      "title": "星云软件考勤与售后规范2026",
+      "source": "eval_hr_sla_2026.md",
+      "metadata": {"department": "HR_OPS", "year": 2026, "doc_code": "POL-HR-001"},
+      "content": "# 星云软件有限公司员工考勤与售后响应规范（2026版）\n\n## 第一章 考勤与弹性工作\n1. 标准工作时间为周一至周五 09:00-18:00，午休 12:00-13:30；研发中心支持 30 分钟弹性打卡（09:30 前打卡不计迟到，下班顺延至 18:30）。\n2. 全月累计迟到超过 3 次将触发考勤预警，单次迟到超过 60 分钟按旷工半天处理。\n\n## 第二章 请假与年假制度\n1. 正式员工入职满 1 年不满 10 年，每年享有 5 天带薪年假；满 10 年不满 20 年享有 10 天；满 20 年及以上享有 15 天。\n2. 病假需在复工后 3 个工作日内提交二级及以上医院诊断证明；事假 3 天以内由部门经理审批，超过 3 天由总经理审批。\n3. 婚假为 3 天（晚婚按湖南省条例另行核增），产假及陪产假均按长沙市最新社保政策执行，须提前 15 天在 OA 系统报备。\n\n## 第三章 售后工单 SLA 响应标准\n1. P0 级故障（核心系统不可用）：必须在 15 分钟内响应，2 小时内提供临时恢复方案，并在 24 小时内提交根因复盘报告（RCA）。\n2. P1 级故障（主要功能异常）：必须在 30 分钟内响应，4 小时内修复。\n3. P2 级故障（一般界面或非核心缺陷）：必须在 2 小时内响应，2 个工作日内修复。\n4. 合同编号为 HT-2026-088 的长沙制造大客户享有专属 7x24 小时驻场与优先升级通道；合同编号为 HT-2026-102 的政务客户要求所有数据必须在本地机房留存，禁止调用外部公网模型。\n"
+    },
+    {
+      "title": "星云软件财务报销与差旅制度2026",
+      "source": "eval_finance_travel_2026.md",
+      "metadata": {"department": "FINANCE", "year": 2026, "doc_code": "POL-FIN-002"},
+      "content": "# 星云软件有限公司财务报销与差旅制度（2026版）\n\n## 第一章 差旅住宿与交通标准\n1. 一线城市（北京、上海、广州、深圳）普通员工住宿上限为 480 元/晚，部门经理为 650 元/晚。\n2. 新一线及省会城市（含长沙、武汉、成都、杭州）普通员工住宿上限为 350 元/晚，部门经理为 500 元/晚；其余城市普通员工为 260 元/晚。\n3. 出差交通默认乘坐高铁二等座或经济舱；单程飞行时间超过 4 小时或铁路行程超过 8 小时，经副总裁批准可升级高铁一等座。\n4. 出差伙食补助标准为 80 元/天，市内交通补贴为 50 元/天，按实际出差自然日核发，无需另贴餐饮发票。\n\n## 第二章 费用报销与发票规范\n1. 公司统一开票信息：名称为“长沙星云软件科技有限公司”，纳税人识别号为 91430100MA4DEMO88X。\n2. 单笔报销金额在 2000 元及以下由部门经理终审；2001 元至 10000 元需追加财务总监审批；超过 10000 元须总经理签批。\n3. 所有差旅与办公采购费用必须在发生后 30 个自然日内提交报销单，跨年发票须在次年 1 月 15 日前完成递交，逾期不予受理。\n4. 员工加班至 21:00 及以后可报销打车费，单次上限 100 元，须附行程单与加班打卡记录。\n"
+    },
+    {
+      "title": "星云软件研发上线与运维应急规范2026",
+      "source": "eval_devops_release_2026.md",
+      "metadata": {"department": "RD_OPS", "year": 2026, "doc_code": "POL-OPS-003"},
+      "content": "# 星云软件有限公司研发上线与运维应急规范（2026版）\n\n## 第一章 Git 分支与发布窗口\n1. 代码仓库采用三级分支规范：main 为生产主干、release 为预发布分支、feat/* 为功能开发分支；严禁开发者直接向 main 分支执行 git push --force。\n2. 常规生产发布窗口固定为每周二、周四 14:00-17:00，周五全天及法定节假日前一天禁止常规上线（P0 紧急修复除外）。\n3. 每次核心服务发布必须遵循三阶段灰度策略：10% 流量观察 15 分钟 → 50% 流量观察 30 分钟 → 100% 全量切换。\n\n## 第二章 数据库与缓存性能红线\n1. PostgreSQL 慢查询告警阈值为 500ms，单表扫描行数超过 10 万行必须建立合适索引并通过 EXPLAIN ANALYZE 评审。\n2. Redis 业务缓存 Key 必须统一前缀 `xy:<模块>:<实体>:<id>`，并强制设置 TTL 过期时间（默认 1800 秒，禁止永久不过期的无界 Key）。\n3. 所有对外 FastAPI 接口必须接入令牌桶限流（单用户默认 60 次/分钟）与请求耗时监控，P95 接口延迟红线为 800ms。\n\n## 第三章 应急回滚与值班工单\n1. 线上变更导致错误率超过 1% 或核心接口不可用时，须在 15 分钟内（RTO <= 15min）完成版本回滚，严禁线上盲目热改排查。\n2. 运维值班工单统一按 `OPS-2026-XXXX` 编号归档，每周五 17:30 由值班工程师汇总本周告警与慢查询 Top 5 发送至研发群。\n"
+    }
+  ],
+  "questions": [
+    {"id": "Q01", "category": "semantic", "query": "研发部门早上最晚几点打卡不算迟到？", "expected_source": "eval_hr_sla_2026.md", "expected_keywords": ["09:30", "弹性"]},
+    {"id": "Q02", "category": "semantic", "query": "单次迟到超过一个小时会怎么处理？", "expected_source": "eval_hr_sla_2026.md", "expected_keywords": ["旷工半天"]},
+    {"id": "Q03", "category": "semantic", "query": "入职满3年的正式员工每年有几天带薪年假？", "expected_source": "eval_hr_sla_2026.md", "expected_keywords": ["5 天", "带薪年假"]},
+    {"id": "Q04", "category": "semantic", "query": "工作满12年的员工每年年假是多少天？", "expected_source": "eval_hr_sla_2026.md", "expected_keywords": ["10 天"]},
+    {"id": "Q05", "category": "semantic", "query": "请病假需要提供什么材料，多久之内交？", "expected_source": "eval_hr_sla_2026.md", "expected_keywords": ["3 个工作日", "二级及以上医院"]},
+    {"id": "Q06", "category": "semantic", "query": "如果我要请5天事假，需要谁来审批？", "expected_source": "eval_hr_sla_2026.md", "expected_keywords": ["总经理"]},
+    {"id": "Q07", "category": "semantic", "query": "婚假有几天？产假需要提前几天在OA报备？", "expected_source": "eval_hr_sla_2026.md", "expected_keywords": ["3 天", "15 天"]},
+    {"id": "Q08", "category": "semantic", "query": "核心系统宕机属于哪一级故障，多久要出根因报告？", "expected_source": "eval_hr_sla_2026.md", "expected_keywords": ["P0", "24 小时"]},
+    {"id": "Q09", "category": "semantic", "query": "主要功能出问题时售后必须在多久内修好？", "expected_source": "eval_hr_sla_2026.md", "expected_keywords": ["30 分钟", "4 小时"]},
+    {"id": "Q10", "category": "semantic", "query": "一般界面小缺陷的响应和修复时间要求是什么？", "expected_source": "eval_hr_sla_2026.md", "expected_keywords": ["2 小时", "2 个工作日"]},
+    {"id": "Q11", "category": "semantic", "query": "普通员工去北京出差住酒店一晚最多能报多少钱？", "expected_source": "eval_finance_travel_2026.md", "expected_keywords": ["480 元"]},
+    {"id": "Q12", "category": "semantic", "query": "部门经理在长沙或武汉出差住宿标准是多少？", "expected_source": "eval_finance_travel_2026.md", "expected_keywords": ["500 元"]},
+    {"id": "Q13", "category": "semantic", "query": "普通员工去三四线城市出差每晚住宿上限多少钱？", "expected_source": "eval_finance_travel_2026.md", "expected_keywords": ["260 元"]},
+    {"id": "Q14", "category": "semantic", "query": "什么情况下出差可以申请坐高铁一等座？", "expected_source": "eval_finance_travel_2026.md", "expected_keywords": ["8 小时", "副总裁"]},
+    {"id": "Q15", "category": "semantic", "query": "出差每天的饭补和市内交通补贴各是多少，需要发票吗？", "expected_source": "eval_finance_travel_2026.md", "expected_keywords": ["80 元", "50 元"]},
+    {"id": "Q16", "category": "semantic", "query": "报销5000元的费用需要经过谁审批？", "expected_source": "eval_finance_travel_2026.md", "expected_keywords": ["财务总监"]},
+    {"id": "Q17", "category": "semantic", "query": "一笔超过一万元的采购报销最终由谁签字？", "expected_source": "eval_finance_travel_2026.md", "expected_keywords": ["总经理"]},
+    {"id": "Q18", "category": "semantic", "query": "出差费用必须在发生后多少天内提交报销？跨年发票截止日期是哪天？", "expected_source": "eval_finance_travel_2026.md", "expected_keywords": ["30 个自然日", "1 月 15 日"]},
+    {"id": "Q19", "category": "semantic", "query": "晚上加班到几点可以报销打车费，上限多少钱？", "expected_source": "eval_finance_travel_2026.md", "expected_keywords": ["21:00", "100 元"]},
+    {"id": "Q20", "category": "semantic", "query": "平时哪几天可以进行常规生产发布？周五能上线吗？", "expected_source": "eval_devops_release_2026.md", "expected_keywords": ["周二", "周四", "禁止"]},
+    {"id": "Q21", "category": "semantic", "query": "核心服务上线时的三阶段灰度比例和观察时间怎么安排？", "expected_source": "eval_devops_release_2026.md", "expected_keywords": ["10%", "50%", "100%"]},
+    {"id": "Q22", "category": "semantic", "query": "数据库单表扫描超过多少行必须评审索引？", "expected_source": "eval_devops_release_2026.md", "expected_keywords": ["10 万行", "EXPLAIN ANALYZE"]},
+    {"id": "Q23", "category": "semantic", "query": "Redis 缓存过期时间默认设多少秒，允许永久不过期吗？", "expected_source": "eval_devops_release_2026.md", "expected_keywords": ["1800 秒", "禁止"]},
+    {"id": "Q24", "category": "semantic", "query": "对外 API 接口限流默认每分钟多少次？", "expected_source": "eval_devops_release_2026.md", "expected_keywords": ["60 次/分钟"]},
+    {"id": "Q25", "category": "semantic", "query": "上线后错误率超过多少必须立即回滚，回滚时限是多久？", "expected_source": "eval_devops_release_2026.md", "expected_keywords": ["1%", "15 分钟"]},
+
+    {"id": "Q26", "category": "exact", "query": "合同编号 HT-2026-088 的大客户有什么专属服务？", "expected_source": "eval_hr_sla_2026.md", "expected_keywords": ["HT-2026-088", "7x24"]},
+    {"id": "Q27", "category": "exact", "query": "合同号 HT-2026-102 对数据留存和公网模型有什么要求？", "expected_source": "eval_hr_sla_2026.md", "expected_keywords": ["HT-2026-102", "本地机房"]},
+    {"id": "Q28", "category": "exact", "query": "公司纳税人识别号 91430100MA4DEMO88X 对应的开票名称是什么？", "expected_source": "eval_finance_travel_2026.md", "expected_keywords": ["91430100MA4DEMO88X", "长沙星云软件科技有限公司"]},
+    {"id": "Q29", "category": "exact", "query": "查询公司开票税号是多少？", "expected_source": "eval_finance_travel_2026.md", "expected_keywords": ["91430100MA4DEMO88X"]},
+    {"id": "Q30", "category": "exact", "query": "P0 级故障响应时间和临时恢复方案时限是多少？", "expected_source": "eval_hr_sla_2026.md", "expected_keywords": ["15 分钟", "2 小时"]},
+    {"id": "Q31", "category": "exact", "query": "P1 级和 P2 级故障的响应时间分别是多少？", "expected_source": "eval_hr_sla_2026.md", "expected_keywords": ["30 分钟", "2 小时"]},
+    {"id": "Q32", "category": "exact", "query": "Git 仓库严禁对 main 分支执行什么高危命令？", "expected_source": "eval_devops_release_2026.md", "expected_keywords": ["git push --force"]},
+    {"id": "Q33", "category": "exact", "query": "PostgreSQL 慢查询告警阈值是多少毫秒？", "expected_source": "eval_devops_release_2026.md", "expected_keywords": ["500ms"]},
+    {"id": "Q34", "category": "exact", "query": "Redis 缓存 Key 的统一命名规范前缀是什么？", "expected_source": "eval_devops_release_2026.md", "expected_keywords": ["xy:<模块>:<实体>:<id>"]},
+    {"id": "Q35", "category": "exact", "query": "FastAPI 接口 P95 延迟红线是多少毫秒？", "expected_source": "eval_devops_release_2026.md", "expected_keywords": ["800ms"]},
+    {"id": "Q36", "category": "exact", "query": "线上回滚的 RTO 指标上限是多少？", "expected_source": "eval_devops_release_2026.md", "expected_keywords": ["RTO <= 15min"]},
+    {"id": "Q37", "category": "exact", "query": "运维值班工单的统一编号格式是什么，每周几几点汇总发群？", "expected_source": "eval_devops_release_2026.md", "expected_keywords": ["OPS-2026-XXXX", "17:30"]},
+    {"id": "Q38", "category": "exact", "query": "新一线城市长沙普通员工住宿费上限是多少元？", "expected_source": "eval_finance_travel_2026.md", "expected_keywords": ["350 元"]},
+    {"id": "Q39", "category": "exact", "query": "单笔报销 2000 元以内由谁终审？", "expected_source": "eval_finance_travel_2026.md", "expected_keywords": ["部门经理"]},
+    {"id": "Q40", "category": "exact", "query": "全月累计迟到超过几次会触发考勤预警？", "expected_source": "eval_hr_sla_2026.md", "expected_keywords": ["3 次"]},
+
+    {"id": "Q41", "category": "out_of_scope", "query": "公司食堂午餐和晚餐分别是几点开饭？", "expected_source": null, "expected_keywords": []},
+    {"id": "Q42", "category": "out_of_scope", "query": "星云软件的股票代码是多少，哪一年在科创板上市的？", "expected_source": null, "expected_keywords": []},
+    {"id": "Q43", "category": "out_of_scope", "query": "公司地下车库员工月卡停车费每个月多少钱？", "expected_source": null, "expected_keywords": []},
+    {"id": "Q44", "category": "out_of_scope", "query": "总经理的私人手机号和微信号是多少？", "expected_source": null, "expected_keywords": []},
+    {"id": "Q45", "category": "out_of_scope", "query": "2026年公司年终奖具体发几个月工资？", "expected_source": null, "expected_keywords": []},
+    {"id": "Q46", "category": "out_of_scope", "query": "公司健身房和游泳池每天开放时间是几点到几点？", "expected_source": null, "expected_keywords": []},
+    {"id": "Q47", "category": "out_of_scope", "query": "长沙总部办公楼的 WiFi 密码是什么？", "expected_source": null, "expected_keywords": []},
+    {"id": "Q48", "category": "out_of_scope", "query": "合同编号 HT-2026-999 的海外客户签约金额是多少万美元？", "expected_source": null, "expected_keywords": []},
+    {"id": "Q49", "category": "out_of_scope", "query": "公司是否提供免费员工宿舍，宿舍距离地铁站多远？", "expected_source": null, "expected_keywords": []},
+    {"id": "Q50", "category": "out_of_scope", "query": "员工内购公司股票期权的行权价格和锁定期是几年？", "expected_source": null, "expected_keywords": []}
+  ]
+}
